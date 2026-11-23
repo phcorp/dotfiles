@@ -12,6 +12,20 @@
   silently falling back on signing errors.
 - Retain the private Git overlay and its active include after uninstallation.
 
+## Claude Code plugins
+
+- Add `dotfiles plugins list|install|update` to install and enable the Claude Code
+  plugins declared in `lib/claude-plugins.tsv`, add their marketplaces, and install
+  missing language servers through npm. Undeclared plugins are never disabled or
+  removed, and existing npm packages are not claimed as owned.
+- Run TypeScript code intelligence through the native `tsc --lsp` server of
+  TypeScript 7, shipped as a plugin in a local marketplace. Retire the official
+  `typescript-lsp` plugin, which cannot start with TypeScript 7. Declared plugins can
+  be retired (disabled, never removed), and a language server older than its
+  declared minimum version is reported instead of being used.
+- Declare the custos plugin from the `janalis/custos` marketplace, so Claude Code
+  gets its MCP tools and custos findings after each edit of a PHP file.
+
 ## Reliability and reuse
 
 - Validate the exact bootstrap revision against successful Verify CI before

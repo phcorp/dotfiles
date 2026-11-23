@@ -514,6 +514,7 @@ dotfiles install|repair|update|uninstall [--non-interactive] [--dry-run]
          [--profiles shell,runtimes,php,cloud,databases,desktop] [--sync] [--force]
 dotfiles tools list|ensure|install|update|remove [tool]
 dotfiles apps list|install|update|remove [app|all] [--non-interactive] [--dry-run]
+dotfiles plugins list|install|update [--dry-run]
 dotfiles sync [--non-interactive] | sync enable|disable
 dotfiles publish "commit message" | doctor | recover [--unlock-stale]
 dotfiles mode interactive|non-interactive
@@ -525,7 +526,7 @@ main() {
     # The explicit wizard is interactive even when first-use installs are unattended.
     [ "$_action" != wizard ] || DOTFILES_MODE=interactive
     _sub=; _arg=
-    case $_action in tools|apps|sync|mode|git) if [ $# -gt 0 ]; then case $1 in --*) ;; *) _sub=$1; shift ;; esac; fi ;;
+    case $_action in tools|apps|plugins|sync|mode|git) if [ $# -gt 0 ]; then case $1 in --*) ;; *) _sub=$1; shift ;; esac; fi ;;
         publish) _arg=${1:-}; [ $# = 0 ] || shift ;; esac
     [ "$_action:$_sub" != git:setup ] || DOTFILES_MODE=interactive
     while [ $# -gt 0 ]; do
@@ -551,6 +552,7 @@ main() {
         git) case $_sub in setup) git_setup ;; status) python3 "$DOTFILES_SOURCE/scripts/git-setup.py" status ;; *) fail 'Choose git setup or git status.'; return 1 ;; esac ;;
         tools) setup_state; case $_sub in list) tools_list ;; ensure) tools_ensure "$_arg" ;; install) tools_install "$_arg" ;; update) tools_update "$_arg" ;; remove) tools_remove "$_arg" ;; *) usage; return 1 ;; esac ;;
         apps) setup_state; apps_action "$_sub" "${_arg:-all}" ;;
+        plugins) setup_state; case $_sub in list) claude_plugins_list ;; install) claude_plugins_install ;; update) claude_plugins_update ;; *) usage; return 1 ;; esac ;;
         doctor) doctor ;;
         mode) case $_sub in interactive|non-interactive) setup_state; printf '%s\n' "$_sub" > "$DOTFILES_CONFIG/mode" ;; *) fail 'Choose interactive or non-interactive'; return 1 ;; esac ;;
         install|repair|update|uninstall|recover|sync|publish)
@@ -586,7 +588,8 @@ wizard() {
     if [ "$DOTFILES_MODE" != interactive ] || [ ! -r /dev/tty ] || [ ! -w /dev/tty ]; then
         fail 'Wizard requires a terminal; use scriptable subcommands.'; return 1
     fi
-    printf 'Dotfiles: 1 install, 2 update, 3 repair, 4 uninstall, 5 enable sync, 6 disable sync, 7 install apps, 8 update apps, 9 remove owned apps, 10 configure Git\nChoice [1]: ' > /dev/tty
+    printf 'Dotfiles: 1 install, 2 update, 3 repair, 4 uninstall, 5 enable sync, 6 disable sync, 7 install apps, 8 update apps, 9 remove owned apps, 10 configure Git, 11 install Claude plugins
+Choice [1]: ' > /dev/tty
     IFS= read -r _choice < /dev/tty
     case ${_choice:-1} in
         1)
@@ -620,6 +623,7 @@ wizard() {
         9) printf 'Remove desktop apps installed by dotfiles? Existing apps and app data are retained. [y/N]: ' > /dev/tty
             IFS= read -r _confirm < /dev/tty
             case $_confirm in y|Y) main apps remove ;; *) say 'Cancelled.' ;; esac ;;
+        11) main plugins install ;;
         *) fail 'Invalid wizard choice'; return 1 ;;
     esac
 }

@@ -34,5 +34,6 @@ settings_load
 . "$DOTFILES_SOURCE/lib/core.sh"
 . "$DOTFILES_SOURCE/lib/git.sh"
 . "$DOTFILES_SOURCE/lib/tools.sh"
+. "$DOTFILES_SOURCE/lib/tools-claude.sh"
 . "$DOTFILES_SOURCE/lib/preview.sh"
 main "$@"

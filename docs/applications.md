@@ -83,3 +83,48 @@ Runtime removal is intentionally delegated to the original runtime manager.
 Modified owned launchers and payloads are preserved or cause a clear refusal.
 Application data, credentials, login sessions, and shared dependencies remain.
 Normal `dotfiles uninstall` removes configuration, not applications.
+
+## Claude Code plugins
+
+`lib/claude-plugins.tsv` declares the Claude Code plugins to manage at user scope.
+Each row gives the plugin ID, its marketplace source (a GitHub `owner/repo`, or a
+`./path` inside this repository), the language server command an LSP plugin
+needs, the npm packages that provide it, the declared state (`enabled` or
+`disabled`), and the minimum major version of the command (`-` for none).
+
+The `custos` plugin comes from the marketplace in the custos repository. It runs
+`custos mcp` for the agent, and a hook reports custos findings after each edit of a
+PHP file. Its `custos lsp` server is not used while `php-lsp` handles `.php`:
+Claude Code runs one language server per file extension. It runs `custos` from
+`PATH` (the project's `vendor/bin/custos` only with `CUSTOS_PROJECT_LAUNCHER=1`),
+and its hook needs `jq`; dotfiles installs neither.
+
+```sh
+dotfiles plugins list
+dotfiles plugins install --dry-run
+dotfiles plugins install
+dotfiles plugins update
+```
+
+`plugins install` adds missing marketplaces, installs missing plugins, enables
+disabled ones, and runs `npm install -g` only when a language server command is
+not on `PATH`. Plugins that are not declared are left as they are, so local
+choices to disable or add plugins survive. npm packages that were already
+installed are not recorded as owned. `plugins update` refreshes marketplaces,
+updates the installed declared plugins, and updates only the npm packages that
+dotfiles installed. Restart Claude Code to load plugin changes.
+
+The Claude Code CLI must already be installed. Language servers need npm, which
+the `runtimes` profile provides through `node`. To declare another plugin, add a
+row with `-` in the `command` and `npm` columns when it needs no language server.
+
+A `disabled` row retires a plugin: `plugins install` disables it when it is
+enabled, and never installs or uninstalls it. When a language server command is
+present but older than its minimum major version, `plugins install` reports it as
+BLOCKED and leaves the existing installation alone.
+
+TypeScript uses `typescript-native-lsp@dotfiles` from the local marketplace in
+`lib/claude-marketplace`. It runs the native server of TypeScript 7, `tsc --lsp
+--stdio`. The official `typescript-lsp` plugin is retired because it starts
+`typescript-language-server`, which needs the `tsserver.js` that TypeScript 7 no
+longer ships, and fails with "Could not find a valid TypeScript installation".

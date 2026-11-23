@@ -113,6 +113,7 @@ preview() (
             return "$_preview_failed" ;;
         tools) case $_sub in list) tools_list ;; ensure) preview_tool "$_arg" install ;; install|update|remove) preview_tool "$_arg" "$_sub" ;; *) fail 'Unknown tool operation in preview.'; return 1 ;; esac ;;
         apps) preview_apps ;;
+        plugins) claude_plugins_preview "$_sub" ;;
         sync) case $_sub in '') python3 "$DOTFILES_SOURCE/scripts/preview.py" sync ;; enable|disable) printf 'PLAN %s owned hourly synchronization; scheduler untouched.\n' "$_sub" ;; *) fail 'Unknown sync operation in preview.'; return 1 ;; esac ;;
         mode) case $_sub in interactive|non-interactive) printf 'PLAN set first-use mode to %s.\n' "$_sub" ;; *) fail 'Invalid mode in preview.'; return 1 ;; esac ;;
         publish) say 'NEEDS INFO publication requires explicit execution, validated identity, secret scans, and reviewed changes. No commit or push planned automatically.' ;;

@@ -1,0 +1,9 @@
+id	marketplace	command	npm	state	min_version
+php-lsp@claude-plugins-official	anthropics/claude-plugins-official	intelephense	intelephense	enabled	-
+typescript-native-lsp@dotfiles	./lib/claude-marketplace	tsc	typescript	enabled	7
+typescript-lsp@claude-plugins-official	anthropics/claude-plugins-official	-	-	disabled	-
+security-guidance@claude-plugins-official	anthropics/claude-plugins-official	-	-	enabled	-
+playwright@claude-plugins-official	anthropics/claude-plugins-official	-	-	enabled	-
+typesafe@typesafe-ai	typesafe-ai/skills	-	-	enabled	-
+cloudflare@cloudflare	cloudflare/skills	-	-	enabled	-
+custos@custos	janalis/custos	-	-	enabled	-
