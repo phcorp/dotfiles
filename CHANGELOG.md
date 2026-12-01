@@ -26,6 +26,14 @@
 - Declare the custos plugin from the `janalis/custos` marketplace, so Claude Code
   gets its MCP tools and custos findings after each edit of a PHP file.
 
+## CI runner drift
+
+- Apply fzf-tab upstream commit e394092c17, which drops the `dd iflag=nonblock`
+  typeahead read: with uutils coreutils `dd` (Ubuntu 26.04) it blocks on the
+  terminal, so fuzzy Tab completion hung until a second key press.
+- Make the fuzzy completion test wait until fzf has listed every candidate, and
+  give the prompt rendering test a startup budget that tolerates a cold `node`.
+
 ## Reliability and reuse
 
 - Validate the exact bootstrap revision against successful Verify CI before
