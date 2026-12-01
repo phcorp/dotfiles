@@ -153,12 +153,17 @@ print -s -- 'git stash list'
             subprocess.run(['git', '-C', str(home), 'branch', branch], check=True)
         self.buffer(b'git --vers\t', 'git --version ')
         self.send(b'\x15git checkout feature-\t')
-        listing = self.read_until(b' (0)')
-        total = int(re.search(rb'(\d+)/(\d+) \(0\)', listing)[2])
+        # fzf may draw an empty 0/0 counter before it has read the candidates:
+        # wait until every candidate is loaded and listed.
+        while True:
+            listing = self.read_until(b' (0)')
+            count, total = map(int, re.findall(rb'(\d+)/(\d+) \(0\)', listing)[-1])
+            if total and count == total:
+                break
         self.send(b'two')
         while True:
             listing = self.read_until(b' (0)')
-            count = int(re.search(rb'(\d+)/(\d+) \(0\)', listing)[1])
+            count = int(re.findall(rb'(\d+)/(\d+) \(0\)', listing)[-1][0])
             if count < total:
                 break
         self.send(b'\r')

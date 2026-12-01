@@ -93,6 +93,10 @@ class PromptContext(unittest.TestCase):
         prompt_config = config / 'starship.toml'
         source = (ROOT / 'home/dot_config/starship.toml').read_text()
         source = source.replace('[aws]\n', '[aws]\nforce_display = true\n')
+        # A cold `node --version` can exceed the 1s prompt budget on busy runners;
+        # this test checks rendering, not startup time.
+        source = source.replace('command_timeout = 1000\n', 'command_timeout = 10000\n')
+        self.assertIn('command_timeout = 10000\n', source)
         prompt_config.write_text(source)
         self.env.update(XDG_CONFIG_HOME=str(config), STARSHIP_CONFIG=str(prompt_config))
         (self.home / '.nvmrc').write_text('24\n')
